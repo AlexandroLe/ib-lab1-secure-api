@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: secure-rest-api
+  datasource:
+    url: jdbc:h2:mem:securedb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    # Default dev secret (>= 32 bytes for HS256). Override via JWT_SECRET in production.
+    secret: ${JWT_SECRET:itmo-ib-lab1-super-secret-jwt-key-2026-min-32-bytes}
+    expiration-ms: 3600000
