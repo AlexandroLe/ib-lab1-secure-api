@@ -1,6 +1,5 @@
 package ru.itmo.ib.secureapi.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,9 +13,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter;
-import ru.itmo.ib.secureapi.dto.ApiErrorResponse;
 import ru.itmo.ib.secureapi.security.JwtAuthenticationFilter;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 @Configuration
@@ -24,11 +23,9 @@ import java.time.Instant;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final ObjectMapper objectMapper;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, ObjectMapper objectMapper) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-        this.objectMapper = objectMapper;
     }
 
     @Bean
@@ -51,13 +48,12 @@ public class SecurityConfig {
                         .authenticationEntryPoint((request, response, authException) -> {
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            ApiErrorResponse body = new ApiErrorResponse(
-                                    HttpServletResponse.SC_UNAUTHORIZED,
-                                    "Unauthorized",
-                                    "Authentication token is missing or invalid",
+                            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                            String json = String.format(
+                                    "{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Authentication token is missing or invalid\",\"timestamp\":\"%s\"}",
                                     Instant.now()
                             );
-                            objectMapper.writeValue(response.getOutputStream(), body);
+                            response.getWriter().write(json);
                         })
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

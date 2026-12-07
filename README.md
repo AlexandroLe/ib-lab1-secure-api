@@ -1,6 +1,6 @@
 # Лабораторная работа №1: Разработка защищенного REST API с интеграцией в CI/CD
 
-Учебный backend-сервис на **Java 21 + Spring Boot 3.4.5**, реализующий защищенный REST API с аутентификацией на базе **JWT** и **BCrypt**, защитой от **SQL Injection** и **XSS**, а также автоматизированным CI/CD pipeline в **GitHub Actions** с инструментами **SAST** (SpotBugs + FindSecBugs) и **SCA** (OWASP Dependency-Check).
+Учебный backend-сервис на **Java 21 + Spring Boot 4.2.0**, реализующий защищенный REST API с аутентификацией на базе **JWT** и **BCrypt**, защитой от **SQL Injection** и **XSS**, а также автоматизированным CI/CD pipeline в **GitHub Actions** с инструментами **SAST** (SpotBugs + FindSecBugs) и **SCA** (OWASP Dependency-Check).
 
 ---
 
@@ -18,7 +18,7 @@
 ## Описание проекта и стек
 
 - **Язык и платформа:** Java 21 (Eclipse Temurin)
-- **Фреймворк:** Spring Boot 3.4.5 (`spring-boot-starter-web`, `spring-boot-starter-security`, `spring-boot-starter-jdbc`, `spring-boot-starter-validation`)
+- **Фреймворк:** Spring Boot 4.2.0 (`spring-boot-starter-web`, `spring-boot-starter-security`, `spring-boot-starter-jdbc`, `spring-boot-starter-validation`)
 - **База данных:** H2 (in-memory, инициализируется через `schema.sql` и `DataInitializer`)
 - **Аутентификация:** JJWT 0.12.6 (HMAC-SHA), `BCryptPasswordEncoder` (cost factor 12)
 - **Сборка:** Maven + Maven Wrapper (`mvnw` / `mvnw.cmd`)

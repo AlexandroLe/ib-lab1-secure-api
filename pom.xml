@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.4.5</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -22,7 +22,7 @@
         <jjwt.version>0.12.6</jjwt.version>
         <spotbugs.plugin.version>4.8.6.6</spotbugs.plugin.version>
         <findsecbugs.version>1.13.0</findsecbugs.version>
-        <dependency-check.version>11.1.1</dependency-check.version>
+        <dependency-check.version>13.0.0</dependency-check.version>
     </properties>
 
     <dependencies>
