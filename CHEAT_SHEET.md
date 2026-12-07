@@ -95,8 +95,15 @@
 - **Какой инструмент у нас:** **OWASP Dependency-Check (`11.1.1`)**.
 
 #### Где SCA настроен и как доказано, что он работает:
-1. **Конфигурация Maven:** `pom.xml`, строки **109–120** — подключен `dependency-check-maven` с порогом **`<failBuildOnCVSS>7</failBuildOnCVSS>`** (любая High/Critical уязвимость с оценкой >= 7.0 по шкале CVSS ломает сборку) и генерацией отчетов в форматах `HTML` и `JSON`.
+1. **Конфигурация Maven:** `pom.xml`, строки **109–121** — подключен `dependency-check-maven` с порогом **`<failBuildOnCVSS>7</failBuildOnCVSS>`** (любая High/Critical уязвимость с оценкой >= 7.0 по шкале CVSS ломает сборку), отключенным внешним Sonatype OSS Index (`<ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>`, т.к. его API теперь требует авторизацию и отдает `401`) и генерацией отчетов в форматах `HTML` и `JSON` по базам **NVD CVE** и **CISA KEV**.
 2. **Шаг в CI/CD:** `.github/workflows/ci.yml`, строки **28–32** (кэширование базы NVD) и строки **51–67** (запуск `./mvnw -B org.owasp:dependency-check-maven:check` и выгрузка отчетов `dependency-check-report.html` / `.json` в артефакты GitHub Actions `owasp-dependency-check-report`).
 3. **Реальное доказательство работы (что он уже поймал и мы исправили):**
    На самом первом запуске GitHub Actions (`Run #1`) у нас стоял `Spring Boot 3.4.5`. **OWASP Dependency-Check просканировал все `.jar` зависимости, сгенерировал отчет (`owasp-dependency-check-report`) и остановил сборку с кодом `1`**, потому что нашел десятки реальных CVE с `CVSS >= 7.0` в устаревших версиях `spring-boot 3.4.5`, `spring-core 6.2.6`, `spring-security 6.4.5`, `tomcat-embed-core 10.1.40`, `jackson-databind 2.18.3` и `log4j-api 2.24.3`.
-   В ответ на это мы обновили `spring-boot-starter-parent` до актуального **`4.2.0`** (`pom.xml`, строка **9**), чтобы устранить уязвимые транзитивные зависимости.
+   В ответ на это мы обновили `spring-boot-starter-parent` до актуального **`4.2.0`** (`pom.xml`, строка **9**), после чего все критические и высокие уязвимости (`CVSS >= 7.0`) в перечисленных библиотеках исчезли.
+
+---
+
+### Главная разница SAST, SCA и DAST в трех фразах (для защиты):
+- **SAST** проверяет **наш собственный код** без его запуска (`SpotBugs + FindSecBugs`).
+- **SCA** проверяет **чужие библиотеки/зависимости**, которые мы используем, на известные CVE (`OWASP Dependency-Check`).
+- **DAST** тестирует уже **запущенное приложение** снаружи по HTTP (`OWASP ZAP`).
