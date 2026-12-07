@@ -49,11 +49,9 @@ jobs:
           if-no-files-found: ignore
 
       - name: Run SCA (OWASP Dependency-Check)
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
-          if [ -n "$NVD_API_KEY" ]; then
-            ./mvnw -B org.owasp:dependency-check-maven:check -DnvdApiKey="$NVD_API_KEY"
+          if [ -n "${{ secrets.NVD_API_KEY }}" ]; then
+            ./mvnw -B org.owasp:dependency-check-maven:check -DnvdApiKey="${{ secrets.NVD_API_KEY }}"
           else
             ./mvnw -B org.owasp:dependency-check-maven:check
           fi
