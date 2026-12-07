@@ -129,4 +129,9 @@ curl -X POST http://localhost:8080/api/data \
 
 ## Скриншоты отчетов SAST/SCA
 
-> После публикации репозитория на GitHub и завершения workflow во вкладке **Actions** прикрепите сюда скриншоты успешного прохождения шагов `Run SAST (SpotBugs + FindSecBugs)` и `Run SCA (OWASP Dependency-Check)`.
+Успешный прогон CI/CD pipeline (`Build, Test, SAST & SCA`) в GitHub Actions с выгруженными артефактами `spotbugs-sast-report` и `owasp-dependency-check-report`:
+
+![Успешный запуск GitHub Actions (SAST + SCA)](docs/actions-success.png)
+
+- **Репозиторий:** https://github.com/AlexandroLe/ib-lab1-secure-api
+- **Раздел Actions:** https://github.com/AlexandroLe/ib-lab1-secure-api/actions
