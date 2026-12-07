@@ -1,0 +1,130 @@
+{
+  "info": {
+    "name": "ITMO IB Lab 1 - Secure REST API",
+    "description": "Коллекция запросов для демонстрации защищенного REST API (JWT, SQLi, XSS, 401).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jwt_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET /api/data (Без токена -> 401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/data",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "data"]
+        }
+      }
+    },
+    {
+      "name": "2. POST /auth/login (SQLi атака -> 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"' OR '1'='1\",\n  \"password\": \"' OR '1'='1\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "3. POST /auth/login (Валидный вход -> 200 + JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var json = pm.response.json();",
+              "    pm.collectionVariables.set(\"jwt_token\", json.token);",
+              "    console.log(\"JWT saved to {{jwt_token}}\");",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"student\",\n  \"password\": \"StrongPass!2026\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "4. GET /api/data (С JWT токеном -> 200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/data",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "data"]
+        }
+      }
+    },
+    {
+      "name": "5. POST /api/data (XSS тест -> 201 экранированный)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{jwt_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"<script>alert(1)</script>\",\n  \"content\": \"Test <img src=x onerror=alert(1)> payload\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/data",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "data"]
+        }
+      }
+    }
+  ]
+}
